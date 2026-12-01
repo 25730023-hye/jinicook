@@ -1,0 +1,45 @@
+/* ==========================================================================
+   지니쿡(JiniCook) 디자인 시스템 토큰
+   - 귀엽고 친근하지만 유아적이지 않은 현대적 요리 도우미 콘셉트
+   - 확정된 7개 핵심 컬러와 글꼴·간격·곡률·그림자 정의
+   ========================================================================== */
+
+:root {
+  /* 핵심 브랜드 색상 (확정 팔레트) */
+  --color-primary: #F28C38;       /* 대표 오렌지 */
+  --color-primary-hover: #E07822; /* 오렌지 호버 */
+  --color-secondary: #FFB36B;     /* 보조 오렌지 */
+  --color-cream: #FFF1DF;         /* 연한 크림(살구) — 부족 재료·선택 칩 강조 */
+  --color-bg: #FFF9F2;            /* 기본 배경 (아이보리) */
+  --color-surface: #FFFFFF;       /* 카드 배경 */
+  --color-text-main: #4D463F;     /* 기본 글자 */
+  --color-text-sub: #8C8177;      /* 보조 글자 */
+
+  /* 보조 시맨틱 색상 */
+  --color-border: #EFE3D5;
+  --color-border-strong: #E4D0BA;
+  --color-owned: #5E9E75;
+  --color-owned-bg: #EFF8F2;
+  --color-danger: #D95B43;
+  --color-danger-bg: #FFF0ED;
+
+  /* 글꼴 */
+  --font-sans: "Pretendard Variable", "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+  /* 곡률 (부드럽고 둥근 형태) */
+  --radius-xl: 22px;
+  --radius-lg: 18px;
+  --radius-md: 13px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+
+  /* 그림자 (따뜻한 브라운 톤) */
+  --shadow-card: 0 6px 20px rgba(77, 70, 63, 0.06);
+  --shadow-card-hover: 0 10px 26px rgba(242, 140, 56, 0.14);
+  --shadow-sticky: 0 -4px 16px rgba(77, 70, 63, 0.08);
+
+  /* 레이아웃 */
+  --container-max: 1120px;
+  --header-height: 64px;
+  --transition-fast: 160ms ease;
+}

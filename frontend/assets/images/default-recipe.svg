@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="지니쿡 기본 레시피 일러스트">
+  <rect width="480" height="300" fill="#FFF1DF"/>
+  <circle cx="96" cy="68" r="38" fill="#FFF9F2" opacity="0.75"/>
+  <circle cx="396" cy="240" r="52" fill="#FFB36B" opacity="0.22"/>
+  <!-- 따뜻한 냄비 본체 -->
+  <ellipse cx="240" cy="222" rx="112" ry="16" fill="#E9D6C2"/>
+  <rect x="150" y="138" width="180" height="78" rx="26" fill="#FFFFFF" stroke="#F28C38" stroke-width="4"/>
+  <!-- 냄비 손잡이 -->
+  <rect x="128" y="156" width="22" height="14" rx="7" fill="#F28C38"/>
+  <rect x="330" y="156" width="22" height="14" rx="7" fill="#F28C38"/>
+  <!-- 냄비 뚜껑 -->
+  <path d="M144 140 C144 114 336 114 336 140 Z" fill="#FFB36B" stroke="#F28C38" stroke-width="4"/>
+  <circle cx="240" cy="112" r="10" fill="#F28C38"/>
+  <!-- 김이 모락모락 -->
+  <path d="M210 92 Q204 80 212 70" fill="none" stroke="#F28C38" stroke-width="3.5" stroke-linecap="round" opacity="0.7"/>
+  <path d="M240 86 Q234 72 242 62" fill="none" stroke="#F28C38" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+  <path d="M270 92 Q264 80 272 70" fill="none" stroke="#F28C38" stroke-width="3.5" stroke-linecap="round" opacity="0.7"/>
+  <!-- 귀여운 당근 & 초록 잎 포인트 -->
+  <path d="M196 178 Q210 166 226 178 Q210 190 196 178 Z" fill="#F28C38" opacity="0.85"/>
+  <circle cx="264" cy="176" r="11" fill="#FFF1DF" stroke="#FFB36B" stroke-width="3"/>
+  <circle cx="288" cy="184" r="6" fill="#5E9E75" opacity="0.85"/>
+  <text x="240" y="264" text-anchor="middle" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="15" font-weight="600" fill="#8C8177">등록된 요리 사진이 준비 중이에요</text>
+</svg>

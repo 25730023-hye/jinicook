@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>지니쿡 Supabase 조회 테스트</title>
+  <style>
+    :root {
+      --bg: #FFF9F2;
+      --card: #FFFFFF;
+      --accent: #F28C38;
+      --accent-soft: #FFF1DF;
+      --text: #4D463F;
+      --muted: #8C8177;
+      --border: #EFE2D2;
+      --ok-bg: #EAF7EE;
+      --ok-text: #1E6F3D;
+      --err-bg: #FDECEC;
+      --err-text: #B42318;
+      --wait-bg: #F3EFEA;
+      --wait-text: #6B6259;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .btn-rerun {
+      border: none;
+      border-radius: 10px;
+      background-color: var(--accent);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 16px;
+      cursor: pointer;
+    }
+
+    .btn-rerun:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .notice {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: var(--accent-soft);
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-wait {
+      background-color: var(--wait-bg);
+      color: var(--wait-text);
+    }
+
+    .badge-loading {
+      background-color: var(--accent-soft);
+      color: #B45B12;
+    }
+
+    .badge-success {
+      background-color: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .badge-error {
+      background-color: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    .meta-line {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .summary-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background-color: #FCF7F1;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .error-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background-color: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid #F5C2C0;
+      margin-bottom: 12px;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .item-list {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .item-list li {
+      margin-bottom: 4px;
+    }
+
+    .json-label {
+      margin: 12px 0 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      border-radius: 10px;
+      background-color: #2B2623;
+      color: #F8F4F0;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+      max-height: 360px;
+      white-space: pre;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="header">
+      <div class="header-top">
+        <div>
+          <h1>지니쿡 Supabase 조회 테스트</h1>
+          <p class="subtitle">임시 확인용 페이지 (읽기 전용 RPC 2종 호출 · 데이터 추가/수정/삭제 없음)</p>
+        </div>
+        <button id="btn-rerun" class="btn-rerun" type="button">다시 테스트 실행</button>
+      </div>
+      <div id="client-status" class="notice">Supabase 클라이언트 상태 확인 중...</div>
+    </section>
+
+    <!-- 테스트 1: search_recipes_paginated -->
+    <section class="card" aria-labelledby="search-test-title">
+      <div class="card-header">
+        <h2 id="search-test-title" class="card-title">1. 레시피 검색 RPC (search_recipes_paginated)</h2>
+        <span id="search-badge" class="badge badge-wait">대기</span>
+      </div>
+      <p class="meta-line">호출 조건: 검색어 "김치찌개" · limit 5 · offset 0</p>
+      <div id="search-error" class="error-box hidden" role="alert"></div>
+      <div id="search-summary" class="summary-box hidden"></div>
+      <p class="json-label">반환 원본 데이터 (JSON)</p>
+      <pre id="search-json">요청 대기 중...</pre>
+    </section>
+
+    <!-- 테스트 2: get_recipe_filter_metadata -->
+    <section class="card" aria-labelledby="filter-test-title">
+      <div class="card-header">
+        <h2 id="filter-test-title" class="card-title">2. 필터 메타데이터 RPC (get_recipe_filter_metadata)</h2>
+        <span id="filter-badge" class="badge badge-wait">대기</span>
+      </div>
+      <p class="meta-line">호출 조건: 매개변수 없음 (전체 레시피 기준 필터 집계 조회)</p>
+      <div id="filter-error" class="error-box hidden" role="alert"></div>
+      <div id="filter-summary" class="summary-box hidden"></div>
+      <p class="json-label">반환 원본 데이터 (JSON)</p>
+      <pre id="filter-json">요청 대기 중...</pre>
+    </section>
+  </main>
+
+  <!-- 기존 Supabase JS CDN 및 연결 스크립트 (순서 유지) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-client.js"></script>
+
+  <script>
+    (function () {
+      const btnRerun = document.getElementById("btn-rerun");
+      const clientStatusEl = document.getElementById("client-status");
+
+      const searchBadgeEl = document.getElementById("search-badge");
+      const searchErrorEl = document.getElementById("search-error");
+      const searchSummaryEl = document.getElementById("search-summary");
+      const searchJsonEl = document.getElementById("search-json");
+
+      const filterBadgeEl = document.getElementById("filter-badge");
+      const filterErrorEl = document.getElementById("filter-error");
+      const filterSummaryEl = document.getElementById("filter-summary");
+      const filterJsonEl = document.getElementById("filter-json");
+
+      let isRunning = false;
+
+      /** 상태 배지 텍스트와 스타일을 안전하게 갱신한다. */
+      function setBadge(el, type, text) {
+        el.className = "badge badge-" + type;
+        el.textContent = text;
+      }
+
+      /** Supabase 또는 런타임 오류 객체를 사람이 읽기 쉬운 문자열로 변환한다. */
+      function formatErrorMessage(err) {
+        if (!err) {
+          return "알 수 없는 오류가 발생했습니다.";
+        }
+        const parts = [];
+        if (err.message) {
+          parts.push("메시지: " + err.message);
+        }
+        if (err.code) {
+          parts.push("오류 코드: " + err.code);
+        }
+        if (err.details) {
+          parts.push("상세 내용: " + err.details);
+        }
+        if (err.hint) {
+          parts.push("힌트: " + err.hint);
+        }
+        if (parts.length === 0) {
+          return String(err);
+        }
+        return parts.join("\n");
+      }
+
+      /** 요소 내부 자식 노드를 모두 제거한다. */
+      function clearChildren(el) {
+        while (el.firstChild) {
+          el.removeChild(el.firstChild);
+        }
+      }
+
+      /** 검색 RPC 결과 요약 UI를 DOM API로 안전하게 렌더링한다. */
+      function renderSearchSummary(data) {
+        clearChildren(searchSummaryEl);
+
+        const totalCount = data && typeof data.total_count === "number" ? data.total_count : 0;
+        const items = data && Array.isArray(data.items) ? data.items : [];
+        const hasMore = Boolean(data && data.has_more);
+
+        const head = document.createElement("div");
+        head.textContent =
+          "전체 일치 레시피: " +
+          totalCount +
+          "건 / 이번 페이지 반환: " +
+          items.length +
+          "건 / 다음 페이지 존재 여부: " +
+          (hasMore ? "있음" : "없음");
+        searchSummaryEl.appendChild(head);
+
+        if (items.length === 0) {
+          const emptyMsg = document.createElement("div");
+          emptyMsg.textContent = "검색 결과가 없습니다. (데이터 적재 여부를 확인해 주세요.)";
+          searchSummaryEl.appendChild(emptyMsg);
+        } else {
+          const list = document.createElement("ol");
+          list.className = "item-list";
+
+          items.forEach(function (item) {
+            const li = document.createElement("li");
+            const cookTimeText =
+              item.cook_time_min !== null && item.cook_time_min !== undefined
+                ? item.cook_time_min + "분"
+                : "시간 정보 없음";
+            const difficultyText = item.difficulty || "난이도 정보 없음";
+            const cuisineText = item.cuisine || "분류 없음";
+
+            li.textContent =
+              item.name +
+              " (코드: " +
+              item.recipe_code +
+              " / " +
+              cuisineText +
+              " / " +
+              cookTimeText +
+              " / " +
+              difficultyText +
+              ")";
+            list.appendChild(li);
+          });
+
+          searchSummaryEl.appendChild(list);
+        }
+
+        searchSummaryEl.classList.remove("hidden");
+      }
+
+      /** 필터 메타데이터 RPC 결과 요약 UI를 DOM API로 안전하게 렌더링한다. */
+      function renderFilterSummary(data) {
+        clearChildren(filterSummaryEl);
+
+        const totalRecipes = data && typeof data.total_recipes === "number" ? data.total_recipes : 0;
+        const cuisines = data && Array.isArray(data.cuisines) ? data.cuisines : [];
+        const categories = data && Array.isArray(data.categories) ? data.categories : [];
+        const difficulties = data && Array.isArray(data.difficulties) ? data.difficulties : [];
+        const servings = data && Array.isArray(data.servings) ? data.servings : [];
+        const minTime = data && data.cook_time_min !== undefined ? data.cook_time_min : "-";
+        const maxTime = data && data.cook_time_max !== undefined ? data.cook_time_max : "-";
+
+        const lines = [
+          "전체 등록 레시피 수: " + totalRecipes + "건",
+          "요리 종류(cuisines): " + cuisines.length + "개",
+          "음식 분류(categories): " + categories.length + "개",
+          "난이도(difficulties): " + difficulties.length + "개",
+          "분량(servings): " + servings.length + "개",
+          "조리 시간 범위: " + minTime + "분 ~ " + maxTime + "분"
+        ];
+
+        lines.forEach(function (line) {
+          const row = document.createElement("div");
+          row.textContent = line;
+          filterSummaryEl.appendChild(row);
+        });
+
+        filterSummaryEl.classList.remove("hidden");
+      }
+
+      /** 1번 테스트: search_recipes_paginated RPC 조회 */
+      async function runSearchTest(client) {
+        setBadge(searchBadgeEl, "loading", "조회 중...");
+        searchErrorEl.classList.add("hidden");
+        searchErrorEl.textContent = "";
+        searchSummaryEl.classList.add("hidden");
+        searchJsonEl.textContent = "데이터를 불러오는 중입니다...";
+
+        try {
+          const response = await client.rpc("search_recipes_paginated", {
+            p_query: "김치찌개",
+            p_limit: 5,
+            p_offset: 0
+          });
+
+          if (response.error) {
+            setBadge(searchBadgeEl, "error", "실패");
+            searchErrorEl.textContent = formatErrorMessage(response.error);
+            searchErrorEl.classList.remove("hidden");
+            searchJsonEl.textContent = JSON.stringify(response.error, null, 2);
+            return;
+          }
+
+          setBadge(searchBadgeEl, "success", "성공");
+          renderSearchSummary(response.data);
+          searchJsonEl.textContent = JSON.stringify(response.data, null, 2);
+        } catch (err) {
+          setBadge(searchBadgeEl, "error", "실패");
+          searchErrorEl.textContent = formatErrorMessage(err);
+          searchErrorEl.classList.remove("hidden");
+          searchJsonEl.textContent = "예외 발생으로 데이터를 표시할 수 없습니다.";
+        }
+      }
+
+      /** 2번 테스트: get_recipe_filter_metadata RPC 조회 */
+      async function runFilterMetadataTest(client) {
+        setBadge(filterBadgeEl, "loading", "조회 중...");
+        filterErrorEl.classList.add("hidden");
+        filterErrorEl.textContent = "";
+        filterSummaryEl.classList.add("hidden");
+        filterJsonEl.textContent = "데이터를 불러오는 중입니다...";
+
+        try {
+          const response = await client.rpc("get_recipe_filter_metadata");
+
+          if (response.error) {
+            setBadge(filterBadgeEl, "error", "실패");
+            filterErrorEl.textContent = formatErrorMessage(response.error);
+            filterErrorEl.classList.remove("hidden");
+            filterJsonEl.textContent = JSON.stringify(response.error, null, 2);
+            return;
+          }
+
+          setBadge(filterBadgeEl, "success", "성공");
+          renderFilterSummary(response.data);
+          filterJsonEl.textContent = JSON.stringify(response.data, null, 2);
+        } catch (err) {
+          setBadge(filterBadgeEl, "error", "실패");
+          filterErrorEl.textContent = formatErrorMessage(err);
+          filterErrorEl.classList.remove("hidden");
+          filterJsonEl.textContent = "예외 발생으로 데이터를 표시할 수 없습니다.";
+        }
+      }
+
+      /** 전체 조회 테스트를 순서대로 실행한다. */
+      async function runAllTests() {
+        if (isRunning) {
+          return;
+        }
+
+        const client = window.jiniCookSupabase;
+        if (!client) {
+          const initError =
+            "Supabase 클라이언트(window.jiniCookSupabase)가 초기화되지 않았습니다. " +
+            "인터넷 연결(CDN 로드)과 js/supabase-config.js 설정을 확인해 주세요.";
+
+          clientStatusEl.textContent = "초기화 실패: " + initError;
+
+          setBadge(searchBadgeEl, "error", "실패");
+          searchErrorEl.textContent = initError;
+          searchErrorEl.classList.remove("hidden");
+          searchJsonEl.textContent = "클라이언트 미초기화";
+
+          setBadge(filterBadgeEl, "error", "실패");
+          filterErrorEl.textContent = initError;
+          filterErrorEl.classList.remove("hidden");
+          filterJsonEl.textContent = "클라이언트 미초기화";
+          return;
+        }
+
+        clientStatusEl.textContent =
+          "Supabase 클라이언트 초기화 확인 완료 · 읽기 전용 RPC 2종 조회를 실행합니다.";
+
+        isRunning = true;
+        btnRerun.disabled = true;
+
+        try {
+          await Promise.all([
+            runSearchTest(client),
+            runFilterMetadataTest(client)
+          ]);
+        } finally {
+          isRunning = false;
+          btnRerun.disabled = false;
+        }
+      }
+
+      btnRerun.addEventListener("click", runAllTests);
+      document.addEventListener("DOMContentLoaded", runAllTests);
+    })();
+  </script>
+</body>
+</html>

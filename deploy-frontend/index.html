@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>지니쿡 - 오늘 뭐 먹지? 지니쿡이 찾아줄게!</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/app-icon.svg" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- ==================================================================== -->
+    <!-- 공통 상단 내비게이션 바 (모든 4개 화면에서 위치·구성 일관 유지)          -->
+    <!-- ==================================================================== -->
+    <header class="gnb">
+      <div class="gnb-inner">
+        <button type="button" class="brand-link" data-screen-target="home" aria-label="지니쿡 메인 페이지로 이동">
+          <img src="assets/images/app-icon.svg" alt="지니쿡 대표 앱 아이콘" class="brand-icon" />
+          <span class="brand-text">지니쿡</span>
+        </button>
+
+        <nav class="gnb-menu" aria-label="상단 메뉴">
+          <button type="button" class="gnb-item is-active" data-screen-target="home">메인</button>
+          <button type="button" class="gnb-item" data-screen-target="cart">
+            <span>장바구니</span>
+            <span id="gnb-cart-badge" class="cart-badge hidden">0</span>
+          </button>
+          <button type="button" class="gnb-item" id="gnb-favorites-jump">즐겨찾기</button>
+          <button type="button" class="gnb-item" id="gnb-login-placeholder">로그인</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- 데이터 로딩/오류 상태 안내 배너 (정상 로딩 후 자동 숨김) -->
+    <div id="app-status-banner" class="app-status-banner" role="status">
+      <div class="app-status-inner">
+        <span id="app-status-text">공식 레시피 데이터를 불러오는 중입니다...</span>
+      </div>
+    </div>
+
+    <!-- 토스트 알림 영역 -->
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+    <main class="page-container">
+      <!-- ================================================================== -->
+      <!-- 화면 1: 메인 페이지 (통합 검색 + 이미지 검색 + 내장 상세 검색 필터)  -->
+      <!-- ================================================================== -->
+      <section id="screen-home" class="screen is-active" aria-labelledby="home-headline">
+        <div class="hero-search-card">
+          <div class="hero-top">
+            <img src="assets/images/app-icon.svg" alt="지니쿡 아이콘" class="hero-icon" />
+            <div>
+              <h1 id="home-headline" class="hero-headline">
+                오늘 뭐 먹지? <span class="accent">지니쿡이 찾아줄게!</span>
+              </h1>
+              <p class="hero-desc">
+                집에 있는 식재료로 딱 맞는 레시피를 찾고, 부족한 재료만 장바구니에 담아 편리하게 장보세요.
+              </p>
+            </div>
+          </div>
+
+          <!-- 텍스트 검색창 -->
+          <form id="main-search-form" class="main-search-bar" novalidate>
+            <input
+              type="search"
+              id="main-search-input"
+              class="input-field"
+              maxlength="120"
+              placeholder="요리 이름 또는 식재료를 입력하세요 (예: 김치, 두부, 계란)"
+              aria-label="요리 이름 또는 식재료 검색어"
+            />
+            <button type="submit" class="btn btn-primary">검색</button>
+          </form>
+
+          <!-- 이미지 검색 영역 (파일 선택·미리보기까지만 구현, AI 미연동 명시) -->
+          <div class="image-search-box">
+            <div class="image-search-info">
+              <span class="image-search-badge" aria-hidden="true">📷</span>
+              <div>
+                <p class="image-search-title">음식·식재료 사진으로 검색하기</p>
+                <p class="image-search-desc">
+                  사진을 선택해 미리 볼 수 있어요. (AI 이미지 인식 API는 추후 단계에서 연동 예정입니다)
+                </p>
+              </div>
+            </div>
+
+            <input type="file" id="home-image-input" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+            <button type="button" id="btn-home-image-upload" class="btn btn-secondary">
+              이미지 업로드
+            </button>
+
+            <div id="home-image-preview" class="image-preview-strip hidden">
+              <div class="image-preview-left">
+                <img id="home-image-thumb" class="image-preview-thumb" alt="업로드한 이미지 미리보기" />
+                <div>
+                  <strong id="home-image-name"></strong>
+                  <p class="sub-text">현재는 이미지 미리보기만 지원하며, AI 식재료 자동 인식은 아직 연결되지 않았습니다.</p>
+                </div>
+              </div>
+              <button type="button" id="btn-home-image-clear" class="btn btn-danger-ghost">이미지 삭제</button>
+            </div>
+          </div>
+
+          <!-- 상세 검색 필터 영역 (반드시 메인 페이지 내부에만 배치) -->
+          <div class="filter-panel">
+            <div class="filter-panel-header">
+              <div class="filter-panel-title-wrap">
+                <h2 class="filter-panel-title">상세 검색 필터</h2>
+                <span id="filter-selected-count" class="filter-count-pill">선택 0개</span>
+              </div>
+              <button type="button" id="btn-toggle-filters" class="filter-toggle-btn" aria-expanded="true">
+                필터 접기 ▲
+              </button>
+            </div>
+
+            <div id="filter-collapsible">
+              <div class="filter-body">
+                <!-- 음식 종류 및 카테고리 -->
+                <div class="filter-block is-full">
+                  <span class="filter-label">음식 종류 및 카테고리</span>
+                  <span class="filter-sub-label">음식 유형</span>
+                  <div id="chips-cuisine" class="chip-group"></div>
+                  <div class="category-header-row">
+                    <span class="filter-sub-label">요리 카테고리</span>
+                    <button type="button" id="btn-toggle-all-categories" class="btn btn-ghost btn-sm hidden">
+                      카테고리 더보기
+                    </button>
+                  </div>
+                  <div id="chips-category" class="chip-group"></div>
+                </div>
+
+                <!-- 조리 시간 -->
+                <div class="filter-block">
+                  <label for="filter-time-slider" class="filter-label">조리 시간</label>
+                  <div class="time-row">
+                    <input
+                      type="range"
+                      id="filter-time-slider"
+                      class="time-slider"
+                      min="5"
+                      max="180"
+                      step="5"
+                      value="180"
+                    />
+                    <span id="filter-time-badge" class="time-value-badge">제한 없음</span>
+                  </div>
+                  <p id="filter-time-hint" class="sub-text">슬라이더로 최대 조리 시간(5~180분)을 설정하세요.</p>
+                </div>
+
+                <!-- 난이도 & 인분 수 -->
+                <div class="filter-block">
+                  <span class="filter-label">난이도</span>
+                  <div id="chips-difficulty" class="chip-group"></div>
+                  <span class="filter-sub-label">인분 수</span>
+                  <div id="chips-servings" class="chip-group"></div>
+                </div>
+
+                <!-- 포함할 식재료 -->
+                <div class="filter-block">
+                  <label for="input-include-ing" class="filter-label">포함할 식재료</label>
+                  <div class="tag-input-row">
+                    <input
+                      type="text"
+                      id="input-include-ing"
+                      class="input-field"
+                      maxlength="40"
+                      placeholder="예: 두부, 김치"
+                    />
+                    <button type="button" id="btn-add-include" class="btn btn-outline btn-sm">추가</button>
+                  </div>
+                  <div id="tags-include" class="tag-chips"></div>
+                </div>
+
+                <!-- 제외할 식재료 -->
+                <div class="filter-block">
+                  <label for="input-exclude-ing" class="filter-label">제외할 식재료</label>
+                  <div class="tag-input-row">
+                    <input
+                      type="text"
+                      id="input-exclude-ing"
+                      class="input-field"
+                      maxlength="40"
+                      placeholder="예: 돼지고기, 땅콩"
+                    />
+                    <button type="button" id="btn-add-exclude" class="btn btn-outline btn-sm">추가</button>
+                  </div>
+                  <div id="tags-exclude" class="tag-chips"></div>
+                </div>
+              </div>
+
+              <!-- 초기화 / 검색 적용 버튼 -->
+              <div class="filter-footer">
+                <button type="button" id="btn-filter-reset" class="btn btn-outline">초기화</button>
+                <button type="button" id="btn-filter-apply" class="btn btn-primary">검색 적용</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 인기 레시피 영역 (대표 추천 레시피 고정 큐레이션) -->
+        <section class="home-section" aria-labelledby="home-popular-title">
+          <div class="section-header">
+            <h2 id="home-popular-title" class="section-title">🧡 지니쿡 대표 추천 레시피</h2>
+            <span id="home-total-badge" class="sub-text">공식 레시피 데이터를 불러오는 중...</span>
+          </div>
+          <div id="home-popular-grid" class="recipe-grid-4"></div>
+        </section>
+
+        <!-- 최근 본 레시피 영역 -->
+        <section class="home-section" aria-labelledby="home-recent-title">
+          <div class="section-header">
+            <h2 id="home-recent-title" class="section-title">🕒 최근 본 레시피</h2>
+            <span class="sub-text">클릭하면 레시피 상세 페이지로 바로 이동해요</span>
+          </div>
+          <div id="home-recent-grid" class="recipe-grid-4"></div>
+        </section>
+
+        <!-- 즐겨찾기 레시피 영역 -->
+        <section id="home-favorites-section" class="home-section" aria-labelledby="home-favorites-title">
+          <div class="section-header">
+            <h2 id="home-favorites-title" class="section-title">⭐ 즐겨찾기 레시피</h2>
+            <span class="sub-text">마음에 드는 레시피에 별표를 눌러 모아보세요</span>
+          </div>
+          <div id="home-favorites-grid" class="recipe-grid-4"></div>
+        </section>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- 화면 2: 레시피 검색 결과 페이지 (상세 검색 필터 중복 배치 금지)      -->
+      <!-- ================================================================== -->
+      <section id="screen-results" class="screen" aria-labelledby="results-page-title">
+        <div class="page-header-row">
+          <div>
+            <h1 id="results-page-title" class="page-title">레시피 검색 결과</h1>
+            <p class="sub-text">메인 페이지에서 설정한 검색어와 조건에 맞는 레시피 목록입니다.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" data-screen-target="home">
+            ← 메인에서 조건 변경
+          </button>
+        </div>
+
+        <!-- 입력한 검색어 & 적용된 검색 조건 요약 -->
+        <div class="summary-bar" aria-label="적용된 검색 조건 요약">
+          <div class="summary-query-row">
+            <span>입력한 검색어:</span>
+            <span id="results-query-display" class="summary-query-value">전체 레시피</span>
+          </div>
+          <div id="results-conditions-chips" class="summary-chips"></div>
+        </div>
+
+        <!-- 검색 결과 개수 -->
+        <div class="results-toolbar">
+          <p id="results-count-label" class="results-count-text"></p>
+          <button type="button" id="btn-results-reset-go-home" class="btn btn-ghost btn-sm hidden">
+            조건 초기화 후 다시 검색
+          </button>
+        </div>
+
+        <!-- 검색 결과 레시피 카드 그리드 -->
+        <div id="results-grid" class="recipe-grid-3"></div>
+
+        <!-- 더 보기 버튼 (많은 결과일 때 부드러운 표시) -->
+        <div id="results-load-more-wrap" class="load-more-wrap hidden">
+          <button type="button" id="btn-results-load-more" class="btn btn-outline">
+            레시피 더 보기
+          </button>
+        </div>
+
+        <!-- 검색 결과 없음 상태 -->
+        <div id="results-empty-state" class="empty-card hidden">
+          <img src="assets/images/empty-search.svg" alt="검색 결과 없음 일러스트" class="empty-illust" />
+          <h2 class="empty-title">조건에 맞는 레시피를 찾지 못했어요</h2>
+          <p class="empty-desc">
+            검색어 철자를 확인하거나 제외 식재료·조리 시간 조건을 조금 완화해서 메인 페이지에서 다시 검색해 보세요.
+          </p>
+          <button type="button" class="btn btn-primary" data-screen-target="home">
+            메인으로 돌아가 다시 검색하기
+          </button>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- 화면 3: 레시피 상세 페이지                                          -->
+      <!-- ================================================================== -->
+      <section id="screen-detail" class="screen" aria-labelledby="detail-recipe-title">
+        <div class="page-header-row">
+          <button type="button" id="btn-detail-back" class="btn btn-ghost">← 이전 화면으로</button>
+        </div>
+
+        <div id="detail-not-found" class="empty-card hidden">
+          <img src="assets/images/empty-search.svg" alt="레시피 없음 일러스트" class="empty-illust" />
+          <h2 class="empty-title">요청하신 레시피 정보를 찾을 수 없어요</h2>
+          <p class="empty-desc">메인 페이지로 돌아가 다른 레시피를 선택해 주세요.</p>
+          <button type="button" class="btn btn-primary" data-screen-target="home">메인으로 이동</button>
+        </div>
+
+        <div id="detail-main-content">
+          <!-- 대표 이미지 + 기본 소개 카드 -->
+          <article class="surface-card detail-hero-card">
+            <div class="detail-hero-image-wrap">
+              <img
+                id="detail-hero-img"
+                src="assets/images/default-recipe.svg"
+                alt="레시피 대표 음식 이미지"
+                class="detail-hero-image"
+              />
+            </div>
+            <div class="detail-hero-body">
+              <div class="detail-title-row">
+                <h1 id="detail-recipe-title" class="detail-title"></h1>
+                <button type="button" id="btn-detail-fav" class="btn btn-outline" aria-pressed="false">
+                  <span id="detail-fav-icon">☆</span>
+                  <span id="detail-fav-text">즐겨찾기</span>
+                </button>
+              </div>
+              <p id="detail-recipe-summary" class="detail-intro"></p>
+              <div id="detail-meta-bar" class="detail-meta-bar"></div>
+            </div>
+          </article>
+
+          <!-- 재료 카드 & 조리 순서/영상 카드 분리 구성 -->
+          <div class="detail-two-col">
+            <!-- 필요한 식재료 목록 카드 -->
+            <div class="surface-card">
+              <div class="section-header">
+                <h2 class="section-title">🥬 필요한 식재료</h2>
+                <span class="sub-text">보유한 재료를 체크하세요</span>
+              </div>
+              <p class="sub-text">
+                체크하지 않은 <strong>부족한 식재료는 연한 오렌지색</strong>으로 강조 표시됩니다.
+              </p>
+
+              <div id="detail-ingredients-list" class="ingredient-checklist"></div>
+
+              <div class="detail-cart-cta-box">
+                <span id="detail-missing-summary" class="sub-text"></span>
+                <button type="button" id="btn-add-missing-cart" class="btn btn-primary">
+                  🛒 부족한 재료 장바구니 담기
+                </button>
+              </div>
+            </div>
+
+            <!-- 조리 순서 + 관련 요리 영상 영역 -->
+            <div>
+              <div class="surface-card">
+                <div class="section-header">
+                  <h2 class="section-title">👩‍🍳 조리 순서</h2>
+                </div>
+                <ol id="detail-steps-list" class="steps-list"></ol>
+              </div>
+
+              <div class="surface-card">
+                <div class="section-header">
+                  <h2 class="section-title">🎬 관련 요리 영상</h2>
+                </div>
+                <div id="detail-video-box" class="video-placeholder">
+                  현재 공식 레시피 데이터에 등록된 관련 요리 영상이 없습니다. (영상 제공 시 이곳에 표시됩니다)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- 화면 4: 장바구니 페이지 ("나의 장보기 목록")                         -->
+      <!-- ================================================================== -->
+      <section id="screen-cart" class="screen" aria-labelledby="cart-page-title">
+        <div class="page-header-row">
+          <div>
+            <h1 id="cart-page-title" class="page-title">나의 장보기 목록</h1>
+            <p class="sub-text">부족한 식재료를 확인하고 한 번에 복사해 외부 배달 앱으로 이동하세요.</p>
+          </div>
+        </div>
+
+        <!-- 장바구니가 채워져 있을 때 -->
+        <div id="cart-filled-view" class="hidden">
+          <div id="cart-recipe-banner" class="cart-recipe-banner hidden">
+            <span>선택한 레시피:</span>
+            <strong id="cart-recipe-name"></strong>
+            <button type="button" id="btn-cart-open-recipe" class="btn btn-ghost btn-sm">레시피 보기 &gt;</button>
+          </div>
+
+          <div class="surface-card">
+            <div class="cart-toolbar">
+              <label class="check-all-label">
+                <input type="checkbox" id="cart-check-all" checked />
+                <span id="cart-check-all-label">전체 선택</span>
+              </label>
+              <button type="button" id="btn-cart-delete-selected" class="btn btn-danger-ghost">
+                선택 삭제
+              </button>
+            </div>
+
+            <ul id="cart-items-list" class="cart-list"></ul>
+          </div>
+
+          <!-- 장보기 목록 복사 & 외부 배달 앱 연결 (오렌지 강조) -->
+          <div class="surface-card cart-action-card">
+            <div class="copy-action-row">
+              <div>
+                <strong>선택된 식재료 복사하기</strong>
+                <p id="cart-copy-preview" class="copy-preview-text"></p>
+              </div>
+              <button type="button" id="btn-cart-copy" class="btn btn-primary">
+                📋 장보기 목록 복사
+              </button>
+            </div>
+
+            <h2 class="section-title">🛵 외부 장보기 · 배달 앱 연결</h2>
+            <p class="sub-text">
+              배달의민족 앱으로 이동하여 필요한 식재료를 찾아보세요.
+            </p>
+
+            <div class="external-apps-grid is-single">
+              <button type="button" id="btn-connect-baemin" class="external-app-btn">
+                <strong>배달의민족 앱 연결</strong>
+                <span>배달의민족 앱으로 이동하여 필요한 식재료를 찾아보세요.</span>
+              </button>
+            </div>
+
+            <div id="baemin-connect-guide" class="baemin-guide-box hidden" role="status" aria-live="polite"></div>
+
+            <p class="cart-disclaimer">
+              ※ 지니쿡은 자체 결제·주문 기능을 제공하지 않습니다. 배달의민족 앱으로 이동한 후
+              상품 가격, 재고, 배달 가능 여부 및 최종 주문 내용은 배달의민족에서 직접 확인해 주세요.
+            </p>
+          </div>
+        </div>
+
+        <!-- 장바구니가 비어 있을 때 (귀여운 냉장고 일러스트) -->
+        <div id="cart-empty-view" class="empty-card">
+          <img src="assets/images/empty-fridge.svg" alt="비어 있는 귀여운 냉장고 일러스트" class="empty-illust" />
+          <h2 class="empty-title">장보기 목록이 비어 있어요!</h2>
+          <p class="empty-desc">
+            레시피 상세 화면에서 집에 없는 부족한 식재료를 선택해 장바구니에 담아 보세요.
+          </p>
+          <button type="button" class="btn btn-primary" data-screen-target="home">
+            레시피 찾으러 가기
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================================================================== -->
+    <!-- 공통 푸터 (모든 화면 하단에 일관되게 표시)                              -->
+    <!-- ==================================================================== -->
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="assets/images/app-icon.svg" alt="지니쿡 아이콘" class="footer-icon" />
+          <div>
+            <strong>지니쿡 (JiniCook)</strong>
+            <p class="sub-text">식재료 기반 맞춤형 레시피 검색 &amp; 장보기 도우미</p>
+          </div>
+        </div>
+        <div class="footer-meta">
+          <p class="sub-text">
+            현재 브라우저 임시 저장 모드로 동작 중입니다. (데이터베이스·구글 로그인·AI 이미지 인식은 다음 단계에서 연동 예정)
+          </p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/recipe-bundle.js"></script>
+  <script src="js/data-service.js"></script>
+  <script src="js/storage-service.js"></script>
+  <script src="js/ui-preview.js"></script>
+</body>
+</html>

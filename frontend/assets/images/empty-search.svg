@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" role="img" aria-label="검색 결과 없음 일러스트">
+  <ellipse cx="120" cy="176" rx="76" ry="12" fill="#EFE3D5"/>
+  <!-- 돋보기 원 -->
+  <circle cx="108" cy="88" r="50" fill="#FFF1DF" stroke="#F28C38" stroke-width="5"/>
+  <circle cx="108" cy="88" r="36" fill="#FFFFFF"/>
+  <!-- 돋보기 손잡이 -->
+  <line x1="145" y1="125" x2="178" y2="158" stroke="#F28C38" stroke-width="11" stroke-linecap="round"/>
+  <!-- 돋보기 안 귀여운 당근 표정 -->
+  <circle cx="96" cy="84" r="3" fill="#4D463F"/>
+  <circle cx="120" cy="84" r="3" fill="#4D463F"/>
+  <path d="M102 98 Q108 93 114 98" fill="none" stroke="#8C8177" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="182" cy="56" r="7" fill="#FFB36B" opacity="0.6"/>
+  <circle cx="46" cy="128" r="5" fill="#FFF1DF"/>
+</svg>
